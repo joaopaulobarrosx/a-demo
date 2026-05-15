@@ -1,0 +1,353 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Safe area support for iOS Capacitor */
+html {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  background-color: var(--background);
+}
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* 3-layer light theme — mirrors the dark palette's hierarchy.
+     Layer 1 = page bg (least prominent), Layer 2 = cards/panels,
+     Layer 3 = popovers/inputs/secondary (most prominent). */
+  --background: #F0F2F5;                  /* Layer 1 — cool soft gray, like WhatsApp Web */
+  --foreground: #1C1E1E;
+  --card: #FFFFFF;                        /* Layer 2 — pure white panels lift above bg */
+  --card-foreground: #1C1E1E;
+  --popover: #F7F8FA;                     /* Layer 3 — slightly off-white for menus */
+  --popover-foreground: #1C1E1E;
+  --primary: #25A95A;                     /* WhatsApp green tuned for light bg contrast */
+  --primary-foreground: #FFFFFF;
+  --secondary: #F0F2F5;                   /* Interactive surfaces — Layer-1 level */
+  --secondary-foreground: #1C1E1E;
+  --muted: #F0F2F5;
+  --muted-foreground: #667781;            /* Mirror of dark's #8696a0 — cool gray */
+  --accent: #F0F2F5;
+  --accent-foreground: #1C1E1E;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --border: #E1E4E8;                      /* Visible but soft, like WhatsApp Web */
+  --input: #F0F2F5;
+  --ring: #25A95A;
+  --chart-1: #25A95A;
+  --chart-2: #2196F3;
+  --chart-3: #C9A227;
+  --chart-4: #0A8C77;
+  --chart-5: #009E83;
+  --radius: 0.5rem;
+  --whatsapp-green: #25A95A;
+  --whatsapp-dark-green: #d9fdd3;          /* Outgoing bubble — light WhatsApp Web style */
+  --whatsapp-light-green: #f0f9eb;
+  --accent-green: #2BB24A;
+  --accent-blue: #1F7AE0;
+  --accent-red: #E03131;
+  --accent-purple: #9333EA;
+  --accent-orange: #E07F1A;
+  --accent-teal: #0891B2;
+  /* Glass utilities — theme-aware so the same panel/divider markup works on
+     both backgrounds. Dark uses subtle white tints; light uses subtle black. */
+  --lg-overlay-bg: rgba(0, 0, 0, 0.18);
+  --lg-divider: rgba(0, 0, 0, 0.10);
+  --lg-row-tint: color-mix(in oklab, var(--card) 75%, transparent);
+  /* Panel background opacity: light mode wants a more solid surface (90%) so
+     content reads well; dark mode wants the original glassy depth (62%) so
+     the page bg subtly bleeds through. */
+  --lg-panel-bg: color-mix(in oklab, var(--card) 90%, transparent);
+  --lg-panel-border: rgba(0, 0, 0, 0.06);
+  --lg-panel-gleam: rgba(255, 255, 255, 0.40);
+  --lg-panel-shadow:
+    0 18px 50px -18px rgba(15, 23, 42, 0.18),
+    0 4px 16px -8px rgba(15, 23, 42, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.60),
+    inset 0 0 0 0.5px rgba(0, 0, 0, 0.02);
+  /* Outgoing chat bubble (Patrícia) — pair of bg/fg/border that flip
+     between dark green / light green per theme. */
+  --chat-bubble-out: var(--whatsapp-dark-green);
+  --chat-bubble-out-fg: #0b141a;
+  --chat-bubble-out-fg-muted: rgba(11, 20, 26, 0.65);
+  --chat-bubble-out-fg-faint: rgba(11, 20, 26, 0.50);
+  --chat-bubble-out-border: rgba(11, 20, 26, 0.10);
+}
+
+.dark {
+  /* 3-layer dark theme — user-defined palette */
+  --background: #161717;                  /* Layer 1 — primary bg, least prominent */
+  --foreground: #e9edef;
+  --card: #1C1E1E;                        /* Layer 2 — secondary bg, panels & cards */
+  --card-foreground: #e9edef;
+  --popover: #2E2F2F;                     /* Layer 3 — tertiary bg, most prominent */
+  --popover-foreground: #e9edef;
+  --primary: #34C759;                     /* WhatsApp green — user-defined */
+  --primary-foreground: #e9edef;
+  --secondary: #2E2F2F;                   /* Interactive surfaces — tertiary level */
+  --secondary-foreground: #e9edef;
+  --muted: #242626;                       /* Between card and tertiary */
+  --muted-foreground: #8696a0;
+  --accent: #2E2F2F;                      /* Selected state — tertiary level */
+  --accent-foreground: #e9edef;
+  --destructive: #ea4335;
+  --destructive-foreground: #e9edef;
+  --border: #2E2F2F;                      /* Border matches tertiary */
+  --input: #2E2F2F;                       /* Input bg — tertiary level */
+  --ring: #254C39;
+  --chart-1: #254C39;
+  --chart-2: #53bdeb;
+  --chart-3: #d4a83c;
+  --chart-4: #005c4b;
+  --chart-5: #00a884;
+  --whatsapp-green: #34C759;              /* WhatsApp green — user-defined */
+  --whatsapp-dark-green: #1a3a2a;         /* Outgoing bubble — darker shade */
+  --whatsapp-light-green: #1e4030;
+  --accent-green: #30D158;
+  --accent-blue: #0A84FF;
+  --accent-red: #FF453A;
+  --accent-purple: #BF5AF2;
+  --accent-orange: #FF9F0A;
+  --accent-teal: #5AC8FA;
+  /* Glass utilities — theme-aware tokens. Dark uses subtle white tints +
+     the original glassy panel transparency that made modals "pop" off the
+     page bg. Without these overrides the dark mode would inherit the lighter
+     panel from :root and look washed-out. */
+  --lg-overlay-bg: rgba(0, 0, 0, 0.32);
+  --lg-divider: rgba(255, 255, 255, 0.14);
+  --lg-row-tint: color-mix(in oklab, var(--card) 25%, transparent);
+  --lg-panel-bg: color-mix(in oklab, var(--card) 62%, transparent);
+  --lg-panel-border: rgba(255, 255, 255, 0.08);
+  --lg-panel-gleam: rgba(255, 255, 255, 0.06);
+  --lg-panel-shadow:
+    0 28px 70px -20px rgba(0, 0, 0, 0.65),
+    0 6px 22px -10px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.04);
+  /* Outgoing chat bubble (Patrícia). */
+  --chat-bubble-out: var(--whatsapp-dark-green);
+  --chat-bubble-out-fg: #e9edef;
+  --chat-bubble-out-fg-muted: rgba(233, 237, 239, 0.70);
+  --chat-bubble-out-fg-faint: rgba(233, 237, 239, 0.50);
+  --chat-bubble-out-border: rgba(233, 237, 239, 0.18);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-accent-green: var(--accent-green);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-red: var(--accent-red);
+  --color-accent-purple: var(--accent-purple);
+  --color-accent-orange: var(--accent-orange);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* ─── Liquid Glass utilities (iOS 26 inspired) ────────────────────────────
+   Wrapped in @layer components so Tailwind utilities (`absolute`, `fixed`,
+   `relative`, `bg-*`, etc) defined in @layer utilities still WIN — critical
+   for popovers/dropdowns that need their own positioning. Without the layer
+   the bare class definition has higher CSS priority than utilities and
+   silently breaks every portal'd surface. */
+@layer components {
+  .lg-glass-overlay {
+    background: var(--lg-overlay-bg);
+  }
+
+  .lg-glass-panel {
+    position: relative;
+    background: var(--lg-panel-bg);
+    border: 1px solid var(--lg-panel-border);
+    box-shadow: var(--lg-panel-shadow);
+  }
+
+  .lg-glass-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      var(--lg-panel-gleam) 0%,
+      transparent 30%
+    );
+  }
+
+  .lg-glass-divider {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--lg-divider) 20%,
+      var(--lg-divider) 80%,
+      transparent 100%
+    );
+    flex-shrink: 0;
+  }
+
+  /* Vertical sibling — same gradient idea but drawn top→bottom. Use to
+     separate sidebars from main panes (chat, future side-by-side layouts). */
+  .lg-glass-divider-v {
+    width: 1px;
+    align-self: stretch;
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      var(--lg-divider) 20%,
+      var(--lg-divider) 80%,
+      transparent 100%
+    );
+    flex-shrink: 0;
+  }
+
+  /* Translucent inner surface for header/toolbar/footer rows inside a
+     .lg-glass-panel. Slightly lighter than the panel itself so they read
+     as "frosted on frosted". */
+  .lg-glass-row {
+    background: var(--lg-row-tint);
+  }
+
+  /* Auto-upgrade legacy `border-b border-border` / `border-t border-border`
+     on direct children of a .lg-glass-panel into gradient hairline dividers
+     AND give those rows the .lg-glass-row frosted look. Lets every modal
+     inherit the new chrome without per-file markup edits. Direct child
+     scope (`>`) is intentional — applying to all descendants would also
+     hit internal dividers/cards that aren't header rows. */
+  .lg-glass-panel > .border-b.border-border,
+  .lg-glass-panel > .border-t.border-border {
+    position: relative;
+    z-index: 1;
+    background: var(--lg-row-tint);
+  }
+  .lg-glass-panel > .border-b.border-border {
+    border-bottom-color: transparent;
+  }
+  .lg-glass-panel > .border-b.border-border::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--lg-divider) 20%,
+      var(--lg-divider) 80%,
+      transparent 100%
+    );
+  }
+  .lg-glass-panel > .border-t.border-border {
+    border-top-color: transparent;
+  }
+  .lg-glass-panel > .border-t.border-border::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--lg-divider) 20%,
+      var(--lg-divider) 80%,
+      transparent 100%
+    );
+  }
+
+  /* Stack of items with gradient hairlines between (replaces Tailwind's
+     `divide-y divide-border`). Used on collection/list sections in pages
+     (Configurações, Relatórios) so the divides match the modal style. */
+  .lg-glass-divide-y > * + * {
+    position: relative;
+  }
+  .lg-glass-divide-y > * + *::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--lg-divider) 20%,
+      var(--lg-divider) 80%,
+      transparent 100%
+    );
+  }
+
+  /* Hide scrollbars while preserving scroll. Used on horizontal card rails
+     where the chevron arrows already signal scrollability. */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* backdrop-filter outside @layer — Lightning CSS bug fix.
+   When both backdrop-filter and -webkit-backdrop-filter are declared together,
+   Lightning CSS (Tailwind v4 / Next 15+) drops the unprefixed version, leaving
+   Chrome with nothing to read. Fix: declare ONLY the unprefixed version here and
+   Lightning CSS adds -webkit- automatically. Must be outside @layer so Tailwind
+   v4 utilities (which win over @layer components) cannot reset it. */
+.lg-glass-overlay {
+  backdrop-filter: blur(10px) saturate(140%) !important;
+  isolation: isolate;
+}
+
+.lg-glass-panel {
+  backdrop-filter: blur(48px) saturate(140%) !important;
+  isolation: isolate;
+}
